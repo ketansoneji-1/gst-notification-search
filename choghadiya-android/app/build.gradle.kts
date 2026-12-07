@@ -20,8 +20,8 @@ android {
         applicationId = "com.kbsc.choghadiya"
         minSdk = 26          // Android 8.0+; java.time is built in
         targetSdk = 36
-        versionCode = 4
-        versionName = "2.1.1"
+        versionCode = 5
+        versionName = "2.1.2"
     }
 
     signingConfigs {

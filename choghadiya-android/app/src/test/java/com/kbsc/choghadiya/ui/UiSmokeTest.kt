@@ -83,6 +83,14 @@ class UiSmokeTest {
         org.junit.Assert.assertNull(org.robolectric.Shadows.shadowOf(a).nextStartedActivity)
     }
 
+    @Test fun privacyPolicyMenuOpensBrowser() {
+        val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
+        a.onOptionsItemSelected(org.robolectric.fakes.RoboMenuItem(com.kbsc.choghadiya.R.id.action_privacy))
+        val next = org.robolectric.Shadows.shadowOf(a).nextStartedActivity
+        org.junit.Assert.assertEquals(Intent.ACTION_VIEW, next.action)
+        org.junit.Assert.assertEquals(BaseActivity.PRIVACY_POLICY_URL, next.dataString)
+    }
+
     @Test fun malformedIntentExtraDoesNotCrash() {
         val intent = Intent(ctx, MainActivity::class.java).putExtra(MainActivity.EXTRA_EPOCH_DAY, Long.MAX_VALUE)
         Robolectric.buildActivity(MainActivity::class.java, intent).setup()

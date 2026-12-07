@@ -1,5 +1,8 @@
 package com.kbsc.choghadiya.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
@@ -43,6 +46,7 @@ abstract class BaseActivity : AppCompatActivity() {
         menu.findItem(R.id.action_location).title = l.t("સ્થળ બદલો", "Change place")
         menu.findItem(R.id.action_time_format).title = l.t("12 / 24 કલાક સમય", "12 / 24 hour time")
         menu.findItem(R.id.action_convention).title = l.t("સૂર્યોદય પદ્ધતિ", "Sunrise method")
+        menu.findItem(R.id.action_privacy).title = l.t("ગોપનીયતા નીતિ", "Privacy policy")
         menu.findItem(R.id.action_about).title = l.t("માહિતી", "About")
         return true
     }
@@ -53,6 +57,7 @@ abstract class BaseActivity : AppCompatActivity() {
             R.id.action_location -> chooseLocation()
             R.id.action_time_format -> { prefs.use24h = !prefs.use24h; reloadSettings() }
             R.id.action_convention -> chooseConvention()
+            R.id.action_privacy -> openPrivacyPolicy()
             R.id.action_about -> AlertDialog.Builder(this)
                 .setTitle(l.t("માહિતી", "About"))
                 .setMessage(if (prefs.gujarati) getString(R.string.about_gu) else getString(R.string.about_en))
@@ -61,6 +66,19 @@ abstract class BaseActivity : AppCompatActivity() {
             else -> return super.onOptionsItemSelected(item)
         }
         return true
+    }
+
+    /** Opens the privacy policy in the phone's browser; the app itself still has no internet access. */
+    private fun openPrivacyPolicy() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)).addCategory(Intent.CATEGORY_BROWSABLE))
+        } catch (e: ActivityNotFoundException) {
+            AlertDialog.Builder(this)
+                .setTitle(l.t("ગોપનીયતા નીતિ", "Privacy policy"))
+                .setMessage(PRIVACY_POLICY_URL)
+                .setPositiveButton(l.t("બરાબર", "OK"), null)
+                .show()
+        }
     }
 
     protected fun chooseLocation() {
@@ -118,5 +136,9 @@ abstract class BaseActivity : AppCompatActivity() {
                 render()
             }
             .show()
+    }
+
+    companion object {
+        const val PRIVACY_POLICY_URL = "https://ketansoneji-1.github.io/gst-notification-search/choghadiya-privacy.html"
     }
 }

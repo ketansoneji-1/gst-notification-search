@@ -5,11 +5,11 @@ Everything the app side needs is prepared in this folder. Only the account, paym
 ## 1. What is ready
 | Item | File / value |
 |---|---|
-| App bundle to upload | `app-release.aab`, version 2.1.1 (code 4), target API 36, signed with your key (`choghadiya-release.jks`) |
+| App bundle to upload | `app-release.aab`, version 2.1.2 (code 5), target API 36, signed with your key (`choghadiya-release.jks`) |
 | App icon 512 × 512 | `play-store/icon-512.png` |
 | Feature graphic 1024 × 500 | `play-store/feature-graphic-1024x500.png` |
 | Phone screenshots 1080 × 1920 | `play-store/screenshots/1_…png` to `6_…png` |
-| Privacy policy | `choghadiya-privacy.html` in the repository root, served at `https://ketansoneji-1.github.io/gst-notification-search/choghadiya-privacy.html` once the PR is merged and GitHub Pages is on. **Replace `[SUPPORT EMAIL]` in it first.** |
+| Privacy policy | `choghadiya-privacy.html` in the repository root, served at `https://ketansoneji-1.github.io/gst-notification-search/choghadiya-privacy.html` once the PR is merged and GitHub Pages is on. Contact: ca.ketansoneji@gmail.com. The app also links to it from its menu (Privacy policy). |
 | Package name (permanent) | `com.kbsc.choghadiya` |
 
 ## 2. Create a developer account (one time)
@@ -50,7 +50,7 @@ Everything the app side needs is prepared in this folder. Only the account, paym
 
 **Organisation account:** you can go directly to *Production → Create new release*.
 
-In both cases: upload the AAB, release name `2.1.1`, release notes (below), *Review release → Start rollout*. Google's review usually takes from a few days to a week.
+In both cases: upload the AAB, release name `2.1.2`, release notes (below), *Review release → Start rollout*. Google's review usually takes from a few days to a week.
 
 ## 6. Store listing text (copy-paste)
 **Short description, English (max 80 characters):**
@@ -84,7 +84,7 @@ Choghadiya Panchang gives you the day's auspicious times and the full Gujarati P
 • એક ટૅપથી ગુજરાતી / English
 • ઇન્ટરનેટ નહીં, પરવાનગી નહીં, જાહેરાત નહીં, કોઈ માહિતી એકત્ર નહીં
 
-**Release notes (2.1.1):**
+**Release notes (2.1.2):**
 First release: Choghadiya, full Gujarati Panchang, festival calendar, Gujarati and English. Search the app in English too (Choghadiya, Panchang, Calendar, Festivals).
 
 **Category:** Lifestyle · **Tags:** Calendar, Astrology, Religion
