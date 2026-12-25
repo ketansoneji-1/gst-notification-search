@@ -81,6 +81,12 @@
     if (!(rate > 0) || !(qty > 0)) return null;
     return round2(qtyInRateUnit(qty, qu, unit) * rate);
   }
+  /** Rate per rate-unit from a pack price: ₹92 for a 500 g pack, at a per-kg rate, is ₹184. */
+  function rateFromPack(price, qty, qu, unit) {
+    const base = qtyInRateUnit(qty, qu, unit);
+    if (!(price > 0) || !(base > 0)) return null;
+    return round2(price / base);
+  }
   const qtyStep = (qu) => ({ kg: 0.25, g: 50, L: 0.5, ml: 100 }[qu] || 1);
   function fmtQty(qty, qu) {
     const n = Math.round(Number(qty) * 1000) / 1000;
@@ -245,7 +251,7 @@
 
   return {
     todayISO, addDays, addMonths, isISO, toTime, fromTime, fmtDate, fmtMonth, parts, MONTHS,
-    round2, money, UNITS, qtyUnitsFor, qtyInRateUnit, convertQty, lineAmount, qtyStep, fmtQty,
+    round2, money, UNITS, qtyUnitsFor, qtyInRateUnit, convertQty, lineAmount, rateFromPack, qtyStep, fmtQty,
     upsertRate, removeRate, latestRate, previousRate, mergeEntries, pctChange,
     RANGES, buildSeries, seriesStats, niceTicks, sampleEntries,
   };

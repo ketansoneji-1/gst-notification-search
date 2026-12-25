@@ -5,12 +5,15 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Release signing is read from grocery-app/android/keystore.properties, which is git-ignored
-// and never committed. Without it the release APK is built unsigned.
+// Release signing is read from grocery-app/android/keystore.properties (git-ignored, never committed)
+// or, on CI, from the BHAV_* environment variables. Without either the release build is unsigned.
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
+fun signingValue(key: String, env: String): String? =
+    keystoreProps.getProperty(key) ?: System.getenv(env)?.takeIf { it.isNotBlank() }
+val signingStoreFile = signingValue("storeFile", "BHAV_KEYSTORE_FILE")
 
 // The app's screens are the web app in grocery-app/web. It is copied into the APK's assets
 // (under www/) at build time, so there is one copy of the app code for web and Android.
@@ -35,12 +38,12 @@ android {
     sourceSets["main"].assets.srcDir(webAppAssets)
 
     signingConfigs {
-        if (keystoreProps.containsKey("storeFile")) {
+        if (signingStoreFile != null) {
             create("release") {
-                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
-                storePassword = keystoreProps.getProperty("storePassword")
-                keyAlias = keystoreProps.getProperty("keyAlias")
-                keyPassword = keystoreProps.getProperty("keyPassword")
+                storeFile = rootProject.file(signingStoreFile)
+                storePassword = signingValue("storePassword", "BHAV_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "BHAV_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "BHAV_KEY_PASSWORD")
             }
         }
     }

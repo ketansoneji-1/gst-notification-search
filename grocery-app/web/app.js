@@ -33,6 +33,7 @@
     chev: 'M9 6l6 6-6 6',
     up: 'M12 6l7 12H5z',
     down: 'M12 18 5 6h14z',
+    out: 'M14 5h5v5M19 5l-8 8M11 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-5',
   };
   function icon(name, cls) {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -69,7 +70,7 @@
   }
 
   function freshState(withSample) {
-    const s = { v: 1, seq: 1, sample: !!withSample, items: CAT.ITEMS.map(strip), gone: [], rates: {}, list: [], trips: [] };
+    const s = { v: 1, seq: 1, sample: !!withSample, items: CAT.ITEMS.map(strip), gone: [], rates: {}, online: {}, list: [], trips: [] };
     if (!withSample) return s;
     const lineFor = (id, on) => {
       const it = s.items.find((i) => i.id === id), r = C.latestRate(ratesOf(id, s), on);
@@ -96,6 +97,7 @@
     try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { storageOK = false; }
     if (!valid(s)) s = valid(hot) ? hot : freshState(true);
     s.gone = s.gone || [];
+    s.online = s.online || {}; // added in 1.0: prices noted from online stores
     const have = new Set(s.items.map((i) => i.id)), gone = new Set(s.gone);
     for (const it of CAT.ITEMS) if (!have.has(it.id) && !gone.has(it.id)) s.items.push(strip(it)); // items added by an app update
     s.list = s.list.filter((l) => s.items.some((i) => i.id === l.item));
@@ -207,7 +209,8 @@
         h('p', { class: 'eyebrow' }, `Estimate · ${C.fmtDate(today)}`),
         totalEl, subEl),
       h('button', { type: 'button', class: 'btn primary', onclick: () => go('items') }, icon('plus'), 'Add items')));
-    view.append(sampleBanner());
+    const banner = sampleBanner();
+    if (banner) view.append(banner);
 
     if (!state.list.length) {
       const lastTrip = state.trips[0];
@@ -438,6 +441,7 @@
       if (!(q > 0)) return fail('Usual quantity must be above zero.', dq);
       if (rate.value.trim() && !(r > 0)) return fail('Rate must be a number above zero, or left blank.', rate);
       const target = item || { id: 'c' + nid() };
+      if (item && item.unit !== unit.value) delete state.online[item.id]; // noted online prices were per the old unit
       Object.assign(target, { name: nm, alt: alt.value.trim(), cat: cat.value, unit: unit.value, dq: q, du: du.value });
       if (isNew) state.items.push(target);
       for (const l of state.list) { // keep list lines consistent if the unit changed
@@ -455,6 +459,7 @@
         state.items = state.items.filter((i) => i !== item);
         state.list = state.list.filter((l) => l.item !== item.id);
         delete state.rates[item.id];
+        delete state.online[item.id];
         if (SAMPLE_DEF[item.id]) state.gone.push(item.id);
         if (mem.rateItem === item.id) mem.rateItem = null;
         save(); closeSheet(); render();
@@ -623,6 +628,8 @@
         h('button', { type: 'submit', class: 'btn primary' }, 'Save rate')),
       err));
 
+    view.append(onlineCard(item, latest));
+
     // the same numbers as a table
     if (st) {
       const rows = series.points.slice().reverse().map((p, i, arr) => {
@@ -661,6 +668,70 @@
       h('button', { type: 'button', class: 'btn wide', onclick: () => itemSheet(item) }, 'Edit item details')));
   }
   let redraw = null;
+
+  /**
+   * Compare with online stores. The app has no internet access of its own: a store button opens
+   * that store's search for the item in the browser (or the store's app), and the price seen
+   * there is noted here by hand so it can be set against the user's own rate.
+   */
+  function onlineCard(item, latest) {
+    const quotes = state.online[item.id] || {};
+    const term = encodeURIComponent(item.name.replace(/\(.*?\)/g, '').trim());
+    const noted = CAT.STORES.filter((s) => quotes[s.id]).sort((a, b) => quotes[a.id].r - quotes[b.id].r);
+    const lowest = noted.length > 1 ? quotes[noted[0].id].r : null;
+
+    const store = h('select', { id: 'online-store' }, CAT.STORES.map((s) => h('option', { value: s.id }, s.name)));
+    const price = h('input', { id: 'online-price', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: 'e.g. 92' });
+    const qty = h('input', { id: 'online-qty', type: 'text', inputmode: 'decimal', autocomplete: 'off', value: String(item.dq) });
+    const qu = h('select', { id: 'online-qu' }, C.qtyUnitsFor(item.unit).map((u) => h('option', { value: u }, u)));
+    qu.value = item.du;
+    const works = h('p', { class: 'muted note', 'aria-live': 'polite' });
+    const err = h('p', { class: 'error', role: 'alert', hidden: true });
+    const rateNow = () => C.rateFromPack(num(price.value), num(qty.value), qu.value, item.unit);
+    const show = () => { const r = rateNow(); works.textContent = r ? `That is ${C.money(r)} per ${item.unit}.` : ''; };
+    for (const el of [price, qty, qu]) el.addEventListener('input', show);
+
+    const versus = (r) => {
+      if (!latest) return '';
+      const diff = C.round2(r - latest.r), pct = C.pctChange(latest.r, r);
+      if (!diff) return `Same as your rate`;
+      return `${C.money(Math.abs(diff))} (${Math.abs(pct).toFixed(1)}%) ${diff > 0 ? 'more' : 'less'} than your ${C.money(latest.r)}`;
+    };
+
+    return h('section', { class: 'card' },
+      h('h2', null, 'Compare with online stores'),
+      h('p', { class: 'muted' }, `Open a store to see today's price of ${item.name}, then note it here.`),
+      h('div', { class: 'chips wrap' }, CAT.STORES.map((s) => h('a', {
+        class: 'pill out', href: s.url.replace('{q}', term), target: '_blank', rel: 'noopener noreferrer',
+        'aria-label': `Search ${item.name} on ${s.name} (opens the store)`,
+      }, s.name, icon('out')))),
+      noted.length ? h('ul', { class: 'quotes' }, noted.map((s) => {
+        const q = quotes[s.id];
+        return h('li', null,
+          h('span', { class: 'quote-store' }, s.name, q.r === lowest ? h('span', { class: 'tag good' }, 'Lowest') : null),
+          h('strong', null, `${C.money(q.r)}/${item.unit}`),
+          h('span', { class: 'muted' }, [versus(q.r), versus(q.r) ? ' · ' : '', dateShort(q.d)]),
+          h('button', {
+            type: 'button', class: 'link', 'aria-label': `Delete the ${s.name} price`,
+            onclick: () => { delete quotes[s.id]; save(); render(); },
+          }, 'Delete'));
+      })) : null,
+      h('form', {
+        class: 'form', onsubmit: (e) => {
+          e.preventDefault();
+          const r = rateNow();
+          if (!r) { err.textContent = 'Enter the price shown in the store and the pack size it is for.'; err.hidden = false; return price.focus(); }
+          (state.online[item.id] = quotes)[store.value] = { d: today, r };
+          save(); render();
+          toast(`${CAT.STORES.find((s) => s.id === store.value).name}: ${C.money(r)} per ${item.unit} noted`);
+        },
+      },
+        h('div', { class: 'grid2' }, field('Store', store), field('Price shown in ₹', price)),
+        h('div', { class: 'grid2' }, field('For pack of', qty), field('Unit', qu)),
+        works, err,
+        h('button', { type: 'submit', class: 'btn' }, 'Note online price')),
+      h('p', { class: 'muted note' }, 'Bhav Book only opens the store; it does not read prices from it. Online prices change with pin code, pack size and offers.'));
+  }
 
   /* ---------- more: past shopping and data ---------- */
   function renderMore(view) {
@@ -705,7 +776,7 @@
           ? h('button', { type: 'button', class: 'btn', onclick: removeSample }, 'Remove sample data')
           : h('button', { type: 'button', class: 'btn', onclick: () => { state.sample = true; save(); render(); toast('Sample rates loaded'); } }, 'Load sample rates'),
         h('button', { type: 'button', class: 'btn danger', onclick: eraseSheet }, 'Erase everything'))));
-    view.append(h('p', { class: 'muted about' }, 'Bhav Book 1.0 · bhav means the going rate.'));
+    view.append(h('p', { class: 'muted about' }, 'Bhav Book 1.0 · bhav means the going rate. · ', h('a', { href: 'privacy.html' }, 'Privacy policy')));
   }
 
   function backup() {

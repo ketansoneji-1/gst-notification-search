@@ -184,6 +184,15 @@ span.unit { display: inline-flex; align-items: center; }
 .toolbar .btn { flex: none; padding: 8px 12px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
+.chips.wrap { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+a.pill.out { display: inline-flex; align-items: center; gap: 5px; border-color: var(--pen); color: var(--pen); text-decoration: none; }
+a.pill.out .ic { width: 15px; height: 15px; }
+.quotes li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.quotes li .muted { font-size: 13px; }
+.quotes li .link { justify-self: end; padding: 0 2px; }
+.quote-store { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 600; }
+.tag.good { background: var(--down-soft); color: var(--down); }
+.about a { color: var(--pen); }
 .pill { flex: none; min-height: 36px; padding: 4px 14px; border: 1.5px solid var(--rule); border-radius: 18px; background: var(--sheet); color: var(--ink-2); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .pill.on { border-color: var(--pen); background: var(--pen); color: var(--on-pen); }
 .results { display: flex; flex-direction: column; gap: 8px; }

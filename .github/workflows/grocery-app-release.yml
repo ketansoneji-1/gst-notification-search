@@ -1,0 +1,75 @@
+name: Bhav Book release (signed, for Google Play)
+
+# Run by hand: Actions tab -> "Bhav Book release (signed, for Google Play)" -> Run workflow.
+# Needs four repository secrets; grocery-app/android/PLAY_STORE.md section 2 explains how to set them.
+on:
+  workflow_dispatch:
+
+jobs:
+  release:
+    name: Signed app bundle
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: grocery-app/android
+    env:
+      KEYSTORE_BASE64: ${{ secrets.BHAV_KEYSTORE_BASE64 }}
+      BHAV_KEYSTORE_PASSWORD: ${{ secrets.BHAV_KEYSTORE_PASSWORD }}
+      BHAV_KEY_ALIAS: ${{ secrets.BHAV_KEY_ALIAS }}
+      BHAV_KEY_PASSWORD: ${{ secrets.BHAV_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the signing secrets are set
+        run: |
+          missing=""
+          [ -n "$KEYSTORE_BASE64" ] || missing="$missing BHAV_KEYSTORE_BASE64"
+          [ -n "$BHAV_KEYSTORE_PASSWORD" ] || missing="$missing BHAV_KEYSTORE_PASSWORD"
+          [ -n "$BHAV_KEY_ALIAS" ] || missing="$missing BHAV_KEY_ALIAS"
+          [ -n "$BHAV_KEY_PASSWORD" ] || missing="$missing BHAV_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing. See grocery-app/android/PLAY_STORE.md, section 2."
+            exit 1
+          fi
+      - name: Put the upload key where the build can read it
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-key.jks"
+          echo "BHAV_KEYSTORE_FILE=$RUNNER_TEMP/upload-key.jks" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Calculation tests
+        working-directory: .
+        run: node --test grocery-app/test/*.test.js
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+      - name: Download Gradle distribution (retries transient download errors)
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3 4; do
+            ./gradlew --no-daemon --version && exit 0
+            echo "Gradle download failed (attempt $i), retrying in $((i * 20)) s"
+            sleep $((i * 20))
+          done
+          exit 1
+      - name: Tests, lint, signed bundle (AAB) and signed APK
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease
+      - name: Confirm both files are signed, and show the key's fingerprint
+        run: |
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | tee verify.txt
+          grep -q "jar verified" verify.txt
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+      - name: Remove the upload key from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload-key.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bhav-book-release
+          retention-days: 30
+          path: |
+            grocery-app/android/app/build/outputs/bundle/release/app-release.aab
+            grocery-app/android/app/build/outputs/apk/release/app-release.apk
