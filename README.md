@@ -170,3 +170,9 @@ Built with care for the Indian CA & Tax Professional Community.
 ## Also in this repository: Gujarati Choghadiya Android app
 
 The `choghadiya-android/` folder holds an offline Android app for the Gujarati Choghadiya (ચોઘડિયા) muhurat. See [choghadiya-android/README.md](choghadiya-android/README.md).
+
+---
+
+## Also in this repository: Bhav Book grocery list app
+
+The `grocery-app/` folder holds a mobile grocery list that remembers the rate paid for every item and charts how rates have changed over 1 month to 5 years. See [grocery-app/README.md](grocery-app/README.md).
