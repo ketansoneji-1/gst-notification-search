@@ -1,0 +1,13 @@
+{
+  "name": "Bhav Book",
+  "short_name": "Bhav Book",
+  "description": "Grocery list with rates and weights, and a chart of how each rate has changed.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5fb",
+  "theme_color": "#2346c7",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

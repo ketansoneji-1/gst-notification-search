@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bhav Book</title>
+<meta name="claude:search" content="Bhav Book is a mobile grocery shopping list that remembers the rate paid for every item. Pick items from a ready list of Indian groceries, set quantity or weight, and the last rate fills in by itself and can be changed. A line chart and month-wise table show how each item's rate moved over 1 month to 5 years. Also known as a kirana list, grocery price tracker or rate book.">
+<meta name="description" content="Grocery list with rates and weights, and a chart of how each rate has changed.">
+<meta name="theme-color" content="#2346c7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <h1>Bhav Book</h1>
+    <p>Grocery list with rates</p>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#list" data-tab="list">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+      <span>List</span><b id="tab-count"></b>
+    </a>
+    <a href="#items" data-tab="items">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h17l-1.6 9.2a2 2 0 0 1-2 1.8H7.1a2 2 0 0 1-2-1.8L3.5 9Zm4.5 0 3.5-5.5M16 9l-3.5-5.5"/></svg>
+      <span>Items</span>
+    </a>
+    <a href="#rates" data-tab="rates">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M5 15.5l4.5-5.5 4 3L19 6"/></svg>
+      <span>Rates</span>
+    </a>
+    <a href="#more" data-tab="more">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+      <span>More</span>
+    </a>
+  </nav>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <h2 id="sheet-title"></h2>
+      <button type="button" id="sheet-close" class="icon-btn" aria-label="Close">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="sheet-body"></div>
+  </div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="core.js"></script>
+<script src="catalogue.js"></script>
+<script src="chart.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

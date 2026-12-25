@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A bill sheet with its margin rule, three ruled lines and a rising rate line. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,27h34a5,5 0,0 1,5 5v44a5,5 0,0 1,-5 5h-34a5,5 0,0 1,-5 -5v-44a5,5 0,0 1,5 -5z" />
+    <path
+        android:strokeColor="#EEB0B8"
+        android:strokeWidth="1.5"
+        android:pathData="M41,27v54" />
+    <path
+        android:strokeColor="#C9D3EE"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M46,39h24M46,48h24M46,57h15" />
+    <path
+        android:strokeColor="#2346C7"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M46,73l7,-8l6,4l11,-12" />
+</vector>
