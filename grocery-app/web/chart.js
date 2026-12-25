@@ -78,7 +78,7 @@
     // date axis
     for (const tk of xTicks(series, months)) {
       const x = X(tk.t);
-      const anchor = x < m.l + 16 ? 'start' : x > W - m.r - 16 ? 'end' : 'middle';
+      const anchor = x < 24 ? 'start' : x > W - 24 ? 'end' : 'middle';
       el.append(svg('line', { x1: x, x2: x, y1: m.t + ph, y2: m.t + ph + 4, class: 'ch-base' }));
       el.append(svg('text', { x, y: H - 8, 'text-anchor': anchor, class: 'ch-tick' }, tk.label));
     }

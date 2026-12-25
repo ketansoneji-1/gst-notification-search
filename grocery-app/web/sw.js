@@ -1,7 +1,7 @@
 /* Bhav Book — offline cache for the web version (not used by the Android app).
  * Network first, so an update is picked up straight away; the cache is only the offline fallback. */
-const CACHE = 'bhav-book-v1';
-const FILES = ['./', 'index.html', 'styles.css', 'core.js', 'catalogue.js', 'chart.js', 'app.js', 'icon.svg',
+const CACHE = 'bhav-book-v2';
+const FILES = ['./', 'index.html', 'styles.css', 'core.js', 'catalogue.js', 'chart.js', 'app.js', 'privacy.html', 'icon.svg',
   'manifest.webmanifest', 'fonts/anek-latin-latin-wdth-normal.woff2', 'fonts/anek-latin-latin-ext-wdth-normal.woff2'];
 
 self.addEventListener('install', (e) => {

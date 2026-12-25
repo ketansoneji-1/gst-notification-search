@@ -29,8 +29,9 @@ import java.io.ByteArrayInputStream
  * (copied from grocery-app/web at build time).
  *
  * Security: the app has no internet permission, the WebView only ever shows the packaged pages
- * (served on a private https address by WebViewAssetLoader), any other address is refused, and
- * the page can ask the phone for exactly two things: share a piece of text, and save a backup file.
+ * (served on a private https address by WebViewAssetLoader), and the page can ask the phone for
+ * exactly two things: share a piece of text, and save a backup file. A link the user taps to an
+ * online store is handed to the phone's browser (or that store's own app); it never loads here.
  */
 class MainActivity : ComponentActivity() {
 
@@ -76,9 +77,12 @@ class MainActivity : ComponentActivity() {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse =
                     assets.shouldInterceptRequest(request.url) ?: notFound()
 
-                // Stay inside the packaged app; nothing else is ever opened.
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-                    request.url.host != WebViewAssetLoader.DEFAULT_DOMAIN
+                // Only the packaged app loads here. A tapped https link (an online store) opens outside the app.
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    if (request.url.host == WebViewAssetLoader.DEFAULT_DOMAIN) return false
+                    if (request.url.scheme == "https" && request.hasGesture()) openOutside(request.url)
+                    return true
+                }
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onShowFileChooser(
@@ -109,11 +113,12 @@ class MainActivity : ComponentActivity() {
         }
         setContentView(frame)
 
-        // Back closes an open sheet, then returns to the list, then leaves the app.
+        // Back closes an open sheet, then returns to the list, then leaves the privacy page or the app.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 web.evaluateJavascript("window.BBBack ? window.BBBack() : false") { handled ->
-                    if (handled != "true") finish()
+                    if (handled == "true") return@evaluateJavascript
+                    if (web.canGoBack()) web.goBack() else finish()
                 }
             }
         })
@@ -133,6 +138,14 @@ class MainActivity : ComponentActivity() {
 
     private fun notFound() =
         WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+
+    private fun openOutside(uri: Uri) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
+        } catch (e: ActivityNotFoundException) {
+            tellPage("No browser on this phone can open the store")
+        }
+    }
 
     /** Shows a short message inside the page. */
     private fun tellPage(message: String) {

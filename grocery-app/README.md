@@ -13,6 +13,9 @@ remembers the rate paid for every item and charts how each rate has moved.
   (250 g at ₹520 per kg = ₹130.00).
 - **Rate chart** per item for the last **1 month, 3 months, 6 months, 1 year, 3 years or 5 years**, with
   change, lowest, highest and average, and the same figures as a month-wise table.
+- **Compare with online stores** — a button opens the store's own search for the item (Blinkit, Zepto,
+  Instamart, BigBasket, Amazon, JioMart); the price seen there is noted in the app, converted to the
+  same unit, and shown against your own rate. See "Online prices" below for why this is not automatic.
 - **Past shopping** — finishing a shopping trip saves the bill; a past bill can be put back on the list
   at the latest rates.
 - **Private and offline** — everything is stored on the device. No account, no internet permission.
@@ -38,6 +41,10 @@ The Android app and the web version run the **same code**: `android/app/build.gr
 To build it yourself: Android Studio → *Open* → `grocery-app/android`, or
 `cd grocery-app/android && ./gradlew :app:assembleDebug` (JDK 17 and the Android SDK needed).
 
+**Google Play release:** the signed bundle is built by the *Bhav Book release (signed, for Google Play)*
+workflow once your signing key is added as repository secrets. Steps, listing text and store images
+are in [android/PLAY_STORE.md](android/PLAY_STORE.md).
+
 ## Using it in a browser instead
 
 Open `grocery-app/web/index.html` through any web server, for example GitHub Pages at
@@ -53,6 +60,20 @@ On a phone, the browser's **Add to Home screen** installs it like an app and it 
   the average of the rates recorded in that month. A month with no recorded rate has no point;
   nothing is estimated or filled in.
 - "Change" compares the first and last points of the period shown.
+
+## Online prices
+
+The app does not fetch prices from online stores, and the Android app has no internet permission.
+
+- Blinkit, Zepto, BigBasket and JioMart publish **no public price API**, and reading their sites or
+  private app endpoints automatically is against their terms of use. An app doing that could be
+  blocked by the store at any time and risks removal from Google Play.
+- Amazon's affiliate product API (now the Creators API) and Swiggy's Builders Club are official, but
+  both need an approved account in your name and a server to hold the keys; a key cannot safely be
+  put inside an app.
+
+So the app does the part that needs no permission from anyone: it opens the store's own search for the
+item in your browser or the store's app, and you note the price you see.
 
 ## Sample data
 

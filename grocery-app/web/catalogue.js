@@ -137,7 +137,17 @@
     { daysAgo: 43, items: ['atta', 'rice-basmati', 'toor-dal', 'chana-dal', 'oil-groundnut', 'sugar', 'ghee', 'jeera', 'bath-soap', 'onion', 'potato'] },
   ];
 
-  const api = { CATEGORIES: CATEGORIES.map(({ id, name }) => ({ id, name })), ITEMS, SAMPLE_LIST, SAMPLE_TRIPS };
+  /** Online stores the app can open a search in ({q} = the item name). The app never reads prices from them. */
+  const STORES = [
+    { id: 'blinkit', name: 'Blinkit', url: 'https://blinkit.com/s/?q={q}' },
+    { id: 'zepto', name: 'Zepto', url: 'https://www.zeptonow.com/search?query={q}' },
+    { id: 'instamart', name: 'Instamart', url: 'https://www.swiggy.com/instamart/search?query={q}' },
+    { id: 'bigbasket', name: 'BigBasket', url: 'https://www.bigbasket.com/ps/?q={q}' },
+    { id: 'amazon', name: 'Amazon', url: 'https://www.amazon.in/s?k={q}' },
+    { id: 'jiomart', name: 'JioMart', url: 'https://www.jiomart.com/search/{q}' },
+  ];
+
+  const api = { STORES, CATEGORIES: CATEGORIES.map(({ id, name }) => ({ id, name })), ITEMS, SAMPLE_LIST, SAMPLE_TRIPS };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else (root.BB = root.BB || {}).catalogue = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const C = require('../web/core.js');
-const { ITEMS, CATEGORIES, SAMPLE_LIST, SAMPLE_TRIPS } = require('../web/catalogue.js');
+const { ITEMS, CATEGORIES, SAMPLE_LIST, SAMPLE_TRIPS, STORES } = require('../web/catalogue.js');
 
 test('dates: month arithmetic clamps to the month end', () => {
   assert.equal(C.addMonths('2026-12-25', -1), '2026-11-25');
@@ -118,4 +118,24 @@ test('catalogue: unique ids, known categories and units, usable default quantiti
     assert.ok(C.sampleEntries(i, '2026-12-25').every((x) => x.r > 0), i.id);
   }
   for (const id of [...SAMPLE_LIST, ...SAMPLE_TRIPS.flatMap((t) => t.items)]) assert.ok(ids.has(id), id);
+});
+
+test('online pack price converts to the rate unit', () => {
+  assert.equal(C.rateFromPack(92, 500, 'g', 'kg'), 184);
+  assert.equal(C.rateFromPack(245, 5, 'kg', 'kg'), 49);
+  assert.equal(C.rateFromPack(33, 500, 'ml', 'L'), 66);
+  assert.equal(C.rateFromPack(84, 12, 'pc', 'pc'), 7);
+  assert.equal(C.rateFromPack(0, 500, 'g', 'kg'), null);
+  assert.equal(C.rateFromPack(92, 0, 'g', 'kg'), null);
+  assert.equal(C.rateFromPack(NaN, 1, 'kg', 'kg'), null);
+});
+
+test('online store links are https searches with a place for the item name', () => {
+  assert.ok(STORES.length >= 4);
+  assert.equal(new Set(STORES.map((s) => s.id)).size, STORES.length);
+  for (const s of STORES) {
+    assert.ok(s.url.startsWith('https://'), s.id);
+    assert.equal(s.url.split('{q}').length, 2, s.id);
+    assert.doesNotThrow(() => new URL(s.url.replace('{q}', encodeURIComponent('toor dal'))));
+  }
 });
